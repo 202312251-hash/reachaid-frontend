@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Path2life | Emergency Decision Support</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(120deg, #eaf2ff, #f9fbff);
+    min-height: 100vh;
+}
+
+header {
+    background: linear-gradient(90deg, #0a6cf1, #14b8a6);
+    color: white;
+    padding: 30px 15px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 34px;
+}
+
+header p {
+    margin-top: 8px;
+    opacity: 0.95;
+}
+
+.container {
+    max-width: 900px;
+    margin: -40px auto 40px;
+    background: white;
+    padding: 35px;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+.section-title {
+    font-size: 20px;
+    margin-bottom: 20px;
+    color: #0a6cf1;
+    border-left: 5px solid #14b8a6;
+    padding-left: 12px;
+}
+
+label {
+    font-weight: 600;
+    color: #333;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin: 6px 0 18px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 15px;
+}
+
+.radio-group {
+    display: flex;
+    gap: 30px;
+    margin: 10px 0 20px;
+}
+
+.checkbox {
+    margin: 15px 0;
+}
+
+.button-group {
+    display: flex;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.primary-btn {
+    flex: 2;
+    background: linear-gradient(90deg, #0a6cf1, #14b8a6);
+    color: white;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.secondary-btn {
+    flex: 1;
+    background: #e6efff;
+    color: #0a6cf1;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    text-align: center;
+}
+
+.secondary-btn:hover {
+    background: #d9e6ff;
+}
+
+.link-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.result {
+    margin-top: 30px;
+    padding: 25px;
+    background: #f0f6ff;
+    border-radius: 12px;
+    display: none;
+}
+
+footer {
+    text-align: center;
+    margin-top: 30px;
+    color: #666;
+    font-size: 14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Path2life</h1>
+    <p>Smart Emergency Decision Support System for Palestine</p>
+</header>
+
+<div class="container">
+
+    <div class="section-title">Emergency Case Input</div>
+
+    <label>Age</label>
+    <input type="number" id="age" required>
+
+    <label>Gender</label>
+    <select id="gender">
+        <option>Male</option>
+        <option>Female</option>
+    </select>
+
+    <label>Chronic Diseases</label>
+    <select id="chronic">
+        <option>None</option>
+        <option>Diabetes</option>
+        <option>Heart Disease</option>
+        <option>Asthma</option>
+    </select>
+
+    <label>Incident Type</label>
+    <div class="radio-group">
+        <label><input type="radio" name="incident" value="medical" checked> Medical Emergency</label>
+        <label><input type="radio" name="incident" value="traffic_accident"> Traffic Accident</label>
+    </div>
+
+    <label>Symptoms / Incident Details</label>
+    <input type="text" id="symptoms" placeholder="e.g. chest pain, bleeding">
+
+    <label>City</label>
+    <select id="city">
+        <option>Ramallah</option>
+        <option>Nablus</option>
+        <option>Hebron</option>
+        <option>Jenin</option>
+        <option>Bethlehem</option>
+    </select>
+
+    <div class="checkbox">
+        <label><input type="checkbox" id="closedRoad"> Road Closed</label>
+    </div>
+
+    <!-- الأزرار -->
+    <div class="button-group">
+        <button id="analyzeBtn" class="primary-btn">🔍 Analyze Emergency Case</button>
+        <button type="button" onclick="resetForm()" class="secondary-btn">🔄 Reset</button>
+        <a href="about.html" class="secondary-btn link-btn">ℹ️ About</a>
+    </div>
+
+    <!-- النتيجة -->
+    <div class="result" id="resultBox"></div>
+
+</div>
+
+<footer>
+    © 2026 Path2life – Emergency AI Support for Palestine
+</footer>
+
+<script>
+document.getElementById("analyzeBtn").addEventListener("click", function () {
+
+    const age = document.getElementById("age").value;
+    const gender = document.getElementById("gender").value;
+    const chronic = document.getElementById("chronic").value;
+    const symptoms = document.getElementById("symptoms").value;
+    const city = document.getElementById("city").value;
+    const closedRoad = document.getElementById("closedRoad").checked ? "Yes" : "No";
+    const incidentType = document.querySelector('input[name="incident"]:checked').value;
+
+    const apiURL = `https://reachaid-backend.onrender.com/decision?age=${age}&gender=${gender}&chronic_diseases=${chronic}&symptoms=${encodeURIComponent(symptoms)}&incident_type=${incidentType}&location=${city}&closed_roads=${closedRoad}`;
+
+    const resultBox = document.getElementById("resultBox");
+    resultBox.style.display = "block";
+    resultBox.innerHTML = "⏳ Analyzing emergency case...";
+
+    fetch(apiURL)
+        .then(response => response.json())
+        .then(data => {
+            resultBox.innerHTML = `
+                <h3>🚑 Decision Result</h3>
+                <p><strong>Risk Score:</strong> ${data.risk_score}</p>
+                <p><strong>Estimated Arrival Time:</strong> ${data.estimated_time} minutes</p>
+                <p><strong>Selected Ambulance:</strong> ${data.ambulance}</p>
+                <p><strong>Decision Explanation:</strong> ${data.decision_reason}</p>
+            `;
+        })
+        .catch(() => {
+            resultBox.innerHTML = "❌ Unable to connect to backend.";
+        });
+});
+
+function resetForm() {
+    document.querySelectorAll("input").forEach(i => i.value = "");
+    document.querySelectorAll("select").forEach(s => s.selectedIndex = 0);
+    document.getElementById("resultBox").style.display = "none";
+}
+</script>
+
+</body>
+</html>
